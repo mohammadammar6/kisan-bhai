@@ -149,6 +149,10 @@ kubectl -n kisan-bhai port-forward service/kisan-bhai 5001:5000
 
 Open http://localhost:5001. If your kind node is `amd64`, change the build platform to `linux/amd64`. Add `OPENWEATHER_API_KEY` to your shell before creating the Secret if you want weather data. MySQL data is stored in a kind persistent volume; Redis is used as a cache.
 
+### Vault and Argo CD on kind
+
+See the [Vault and Argo CD kind runbook](k8s/VAULT-ARGOCD-KIND.md) for prerequisites, deployment commands, Vault secret setup, Argo CD configuration, and verification steps. The provided Vault dev configuration is only for disposable local clusters; its in-memory secrets are lost if the Vault pod restarts.
+
 ## Features
 
 Registration/login, six crop guides, cultivation steps, irrigation guidance, saved crops, browser location, current weather, five-day forecast, Redis weather caching, and rule-based weather-aware advice.

@@ -8,8 +8,9 @@ spec:
   source:
     repoURL: https://github.com/mohammadammar6/kisan-bhai.git
     targetRevision: master
-    path: k8s/manifests
-    plugin: {}
+    path: k8s/argo-manifest
+    plugin:
+      name: argocd-vault-plugin
   destination:
     server: https://kubernetes.default.svc
     namespace: kisan-bhai

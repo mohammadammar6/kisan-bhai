@@ -26,7 +26,7 @@ spec:
         - name: argocd-repo-server
           imagePullPolicy: IfNotPresent
         - name: argocd-vault-plugin
-          image: quay.io/argoproj/argocd:v3.5.3
+          image: quay.io/argoproj/argocd:v3.6.6
           imagePullPolicy: IfNotPresent
           command: [/var/run/argocd/argocd-cmp-server]
           env:

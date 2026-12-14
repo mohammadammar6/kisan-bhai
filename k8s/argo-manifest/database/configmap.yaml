@@ -1,0 +1,11 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kisan-bhai-config
+  namespace: kisan-bhai
+data:
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
+  REDIS_URL: redis://redis:6379/0
+  WEATHER_CACHE_SECONDS: "900"

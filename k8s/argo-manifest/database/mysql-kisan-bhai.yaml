@@ -1,35 +1,3 @@
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: kisan-bhai
-  annotations:
-    argocd.argoproj.io/sync-wave: "-2"
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: kisan-bhai-config
-  namespace: kisan-bhai
-data:
-  MYSQL_HOST: mysql
-  MYSQL_PORT: "3306"
-  REDIS_URL: redis://redis:6379/0
-  WEATHER_CACHE_SECONDS: "900"
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: mysql
-  namespace: kisan-bhai
-spec:
-  selector:
-    app: mysql
-  ports:
-    - name: mysql
-      port: 3306
-      targetPort: 3306
-  clusterIP: None
----
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -46,6 +14,10 @@ spec:
       labels:
         app: mysql
     spec:
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: mysql-data
       containers:
         - name: mysql
           image: mysql:8.0
@@ -93,11 +65,3 @@ spec:
               memory: 512Mi
             limits:
               memory: 1Gi
-  volumeClaimTemplates:
-    - metadata:
-        name: mysql-data
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        resources:
-          requests:
-            storage: 2Gi

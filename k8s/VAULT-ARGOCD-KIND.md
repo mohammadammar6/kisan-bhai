@@ -45,7 +45,7 @@ The default dev root token is `kind-vault-root`. To use another token, set `VAUL
 Run the installer:
 
 ```bash
-bash k8s/argocd/install.sh
+bash k8s/argo-manifest/argocd/install.sh
 kubectl -n argocd get pods
 ```
 
@@ -70,7 +70,7 @@ export SECRET_KEY="$(openssl rand -hex 32)"
 export OPENWEATHER_API_KEY="" # optional
 ```
 
-Write the app values at the path consumed by `k8s/manifests/vault-secrets.yaml`:
+Write the app values at the path consumed by `k8s/argo-manifest/database/vault-secrets.yaml`:
 
 ```bash
 vault kv put secret/kisan-bhai/app \
@@ -82,7 +82,7 @@ vault kv put secret/kisan-bhai/app \
   OPENWEATHER_API_KEY="$OPENWEATHER_API_KEY"
 ```
 
-If you intend to deploy the Cloudflare resources from `k8s/manifests`, also set the Cloudflare values and write them to Vault:
+If you intend to deploy the Cloudflare resources from `k8s/argo-manifest/database/vault-secrets.yaml`, also set the Cloudflare values and write them to Vault:
 
 ```bash
 export CLOUDFLARE_API_TOKEN="replace-with-your-token"
@@ -99,13 +99,13 @@ Keep these values out of Git. For a local test without Cloudflare, remove or exc
 
 ## 5. Point the Argo CD Application to your Git branch
 
-Open `k8s/argocd/application.yaml` and confirm `repoURL`, `targetRevision`, and `path`:
+Open `k8s/argo-manifest/database/application.yaml` and confirm `repoURL`, `targetRevision`, and `path`:
 
 ```yaml
 source:
   repoURL: https://github.com/mohammadammar6/kisan-bhai.git
   targetRevision: master
-  path: k8s/manifests
+  path: k8s/argo-manifest/database
   plugin:
     name: argocd-vault-plugin
 ```
@@ -113,11 +113,11 @@ source:
 Argo CD reads committed files from the remote repository, not uncommitted local files. Push the manifests to the chosen branch and set `targetRevision` to that branch. Then create the Application:
 
 ```bash
-kubectl apply -f k8s/argocd/application.yaml
+kubectl apply -f k8s/argo-manifest/database/application.yaml
 kubectl -n argocd get applications
 ```
 
-The Application automatically syncs resources from `k8s/manifests`. AVP reads the values from Vault and replaces placeholders in `vault-secrets.yaml` before Argo CD applies the generated Kubernetes Secrets.
+The Application's CMP discovers `kustomization.yaml`, runs `kustomize build`, then passes the rendered resources to AVP to replace the Vault placeholders. The Kustomize resource list is in `k8s/argo-manifest/database/kustomization.yaml`.
 
 ## 6. Check the deployment
 

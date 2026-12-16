@@ -151,6 +151,8 @@ kubectl -n argocd rollout status deployment/argocd-repo-server
 
 If AVP reports `Could not find secrets at path`, a rendered resource references a KV path that has not been written to Vault. The default database Kustomization only needs `secret/kisan-bhai/app`; add `vault-secrets-cloudflare.yaml` to the Kustomization only after writing both Cloudflare paths. If AVP reports a missing key, compare each placeholder with the keys stored at that exact KV path. A Kustomize error generally means a referenced resource is missing from the database `kustomization.yaml` or is invalid YAML.
 
+If Argo CD waits for `PersistentVolumeClaim/mysql-data` to become healthy while the claim event says `WaitForFirstConsumer`, check sync-wave annotations. Do not put that PVC in an earlier wave than its consuming MySQL StatefulSet: Argo CD waits for the PVC to bind, while the `standard` StorageClass waits for the consumer pod before binding. This bundle keeps the MySQL Secret in wave `-1` and applies the PVC with the StatefulSet in the default wave.
+
 Access the UI locally with:
 
 ```bash

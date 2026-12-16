@@ -1,0 +1,68 @@
+# Apply this file to create Argo CD Applications that install the cluster
+# prerequisites for ingress.yaml and cloudflare-issuer.yaml.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.21.3
+    helm:
+      releaseName: cert-manager
+      valuesObject:
+        crds:
+          enabled: true
+        prometheus:
+          enabled: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: nginx-ingress-controller
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: ghcr.io/nginx/charts
+    chart: nginx-ingress
+    targetRevision: 2.9.2
+    helm:
+      releaseName: nginx-ingress-controller
+      valuesObject:
+        controller:
+          kind: deployment
+          replicaCount: 1
+          ingressClass:
+            name: nginx
+            create: true
+            setAsDefaultIngress: false
+          service:
+            type: NodePort
+            httpPort:
+              nodePort: 30080
+            httpsPort:
+              enable: true
+              nodePort: 30443
+          enableCustomResources: false
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: nginx-ingress
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

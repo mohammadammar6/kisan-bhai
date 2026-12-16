@@ -16,6 +16,8 @@ kind: Deployment
 metadata:
   name: redis
   namespace: kisan-bhai
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   replicas: 1
   selector:

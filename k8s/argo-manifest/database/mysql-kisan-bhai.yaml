@@ -14,10 +14,6 @@ spec:
       labels:
         app: mysql
     spec:
-      volumes:
-        - name: mysql-data
-          persistentVolumeClaim:
-            claimName: mysql-data
       containers:
         - name: mysql
           image: mysql:8.0
@@ -65,3 +61,14 @@ spec:
               memory: 512Mi
             limits:
               memory: 1Gi
+
+  volumeClaimTemplates:
+    - metadata:
+        name: mysql-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 1Gi

@@ -3,21 +3,6 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - vault-secrets.yaml
-  - db-pvc.yaml
+  - vault-secrets-cloudflare.yaml  
   - service.yaml
   - mysql-kisan-bhai.yaml
-patches:
-  - path: patches/mysql-data-pvc-sync.yaml
-    target:
-      group: ""
-      version: v1
-      kind: PersistentVolumeClaim
-      name: mysql-data
-      namespace: kisan-bhai
-  - path: patches/mysql-statefulset-sync.yaml
-    target:
-      group: apps
-      version: v1
-      kind: StatefulSet
-      name: mysql
-      namespace: kisan-bhai

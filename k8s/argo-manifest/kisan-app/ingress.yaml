@@ -5,6 +5,7 @@ metadata:
   namespace: kisan-bhai
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-cloudflare
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   ingressClassName: nginx
   tls:

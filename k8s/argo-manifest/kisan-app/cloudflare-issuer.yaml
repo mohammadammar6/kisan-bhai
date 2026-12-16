@@ -4,6 +4,7 @@ metadata:
   name: letsencrypt-cloudflare
   annotations:
     avp.kubernetes.io/path: secret/data/kisan-bhai/cloudflare
+    argocd.argoproj.io/sync-wave: "-2"
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory

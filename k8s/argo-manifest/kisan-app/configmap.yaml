@@ -4,6 +4,8 @@ kind: ConfigMap
 metadata:
   name: kisan-bhai-config
   namespace: kisan-bhai
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 data:
   MYSQL_HOST: mysql
   MYSQL_PORT: "3306"

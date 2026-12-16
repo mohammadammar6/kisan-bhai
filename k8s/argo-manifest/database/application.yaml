@@ -7,7 +7,7 @@ spec:
   project: default
   source:
     repoURL: https://github.com/mohammadammar6/kisan-bhai.git
-    targetRevision: master
+    targetRevision: dev
     path: k8s/argo-manifest/database
     plugin:
       name: argocd-vault-plugin

@@ -13,7 +13,7 @@ data:
       allowConcurrency: true
       discover:
         find:
-          command: [sh, -c, "find . -name 'kustomization.yaml' -print -quit"]
+          command: [sh, -c, "find . -name kustomization.yaml -print -quit"]
       generate:
         command: [sh, -c]
         args: ["kustomize build . | /custom-tools/argocd-vault-plugin generate -"]

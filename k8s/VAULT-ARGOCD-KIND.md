@@ -1,5 +1,7 @@
 # Deploy Vault and Argo CD on kind
 
+> **Current runbook:** Follow [`k8s/argo-manifest/argocd/README.md`](argo-manifest/argocd/README.md). It covers the persistent Vault StatefulSet, Raft backups, initialization/unsealing, Kubernetes auth, policy setup, and Argo CD AVP integration. The steps below predate persistent Vault and are retained only as historical notes.
+
 This runbook deploys the local Vault instance, configures Kubernetes authentication for Argo CD, installs Argo CD with the Argo CD Vault Plugin (AVP), stores the application secrets in Vault, and creates the Argo CD Application.
 
 > **Local development only:** `k8s/vault/kind.yaml` runs Vault in dev mode over HTTP with a fixed root token and in-memory storage. Anyone who can reach the Vault service can use it, and a Vault pod restart deletes all secrets. Do not use these settings for a shared or production cluster.
@@ -36,7 +38,7 @@ bash k8s/vault/bootstrap.sh
 kubectl -n vault get pods,service
 ```
 
-The script applies `k8s/vault/kind.yaml`, waits for the Vault deployment, enables the KV v2 engine at `secret/`, installs the AVP read policy, and configures Vault Kubernetes authentication. The role only accepts the `argocd-repo-server` service account from the `argocd` namespace.
+The script applies `k8s/vault/kind.yaml`, waits for the Vault deployment, enables the KV v2 engine at `secret/`, installs the AVP read policy, and configures Vault Kubernetes authentication. Vault uses its own pod service account token to call Kubernetes TokenReview; `kind.yaml` grants that service account the `system:auth-delegator` role. The Vault role only accepts the `argocd-repo-server` service account from the `argocd` namespace.
 
 The default dev root token is `kind-vault-root`. To use another token, set `VAULT_DEV_ROOT_TOKEN` before running the script; set the same value when connecting with the Vault CLI below. The Vault manifest and script must use the same token.
 
@@ -104,7 +106,7 @@ Open `k8s/argo-manifest/database/application.yaml` and confirm `repoURL`, `targe
 ```yaml
 source:
   repoURL: https://github.com/mohammadammar6/kisan-bhai.git
-  targetRevision: master
+  targetRevision: dev
   path: k8s/argo-manifest/database
   plugin:
     name: argocd-vault-plugin
@@ -137,6 +139,17 @@ If sync or secret generation fails, inspect the repo-server logs. AVP and Vault 
 kubectl -n argocd logs deployment/argocd-repo-server -c argocd-vault-plugin --tail=100
 kubectl -n argocd logs deployment/argocd-repo-server -c argocd-repo-server --tail=100
 ```
+
+For a Vault Kubernetes login `403`, rerun Vault bootstrap so its Kubernetes auth config uses Vault's own service-account token, then apply and reload the current CMP config:
+
+```bash
+bash k8s/vault/bootstrap.sh
+kubectl apply -f k8s/argo-manifest/argocd/cmp-plugin.yaml
+kubectl -n argocd rollout restart deployment/argocd-repo-server
+kubectl -n argocd rollout status deployment/argocd-repo-server
+```
+
+The Vault service account must have `system:auth-delegator` (included in `k8s/vault/kind.yaml`), and the Vault role must be bound to service account `argocd-repo-server` in namespace `argocd`. A plugin error that still shows `argocd-vault-plugin generate .` means the old CMP config is still loaded; the current config runs `kustomize build . | argocd-vault-plugin generate -`.
 
 Open the Argo CD UI through a local port-forward:
 

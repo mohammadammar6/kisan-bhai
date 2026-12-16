@@ -1,14 +1,14 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: tools
+  name: kisan-app
   namespace: argocd
 spec:
   project: default
   source:
     repoURL: https://github.com/mohammadammar6/kisan-bhai.git
     targetRevision: dev
-    path: k8s/argo-manifest/tools
+    path: k8s/argo-manifest/kisan-app
     plugin:
       name: argocd-vault-plugin
   destination:

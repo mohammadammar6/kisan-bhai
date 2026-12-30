@@ -6,6 +6,8 @@ metadata:
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-cloudflare
     argocd.argoproj.io/sync-wave: "1"
+    # kind's NodePort ingress Service has no LoadBalancer address to publish.
+    argocd.argoproj.io/ignore-healthcheck: "true"
 spec:
   ingressClassName: nginx
   tls:

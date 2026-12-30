@@ -16,7 +16,7 @@ spec:
       targetRevision: dev
       ref: values
   destination:
-    server: https://kubernetes.default.svc
+    server: https://127.0.0.1:50049
     namespace: istio-system
   syncPolicy:
     automated:

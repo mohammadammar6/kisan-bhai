@@ -10,7 +10,7 @@ spec:
     chart: base
     targetRevision: 1.32.2
   destination:
-    server: https://kubernetes.default.svc
+    server: https://127.0.0.1:50049
     namespace: istio-system
   syncPolicy:
     automated:

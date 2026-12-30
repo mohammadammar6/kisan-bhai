@@ -1,0 +1,5 @@
+pilot:
+  env:
+    # The web Deployment has network-dependent init containers. Native sidecar
+    # mode starts Envoy before those init containers run.
+    ENABLE_NATIVE_SIDECARS: "true"

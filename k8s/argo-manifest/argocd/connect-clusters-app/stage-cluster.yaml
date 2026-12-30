@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/kisan-bhai/argo-clusters.git
+    repoURL: https://github.com/mohammadammar6/kisan-bhai.git
     targetRevision: dev
     path: k8s/argo-manifest/argocd/argocd-clusters
   destination:

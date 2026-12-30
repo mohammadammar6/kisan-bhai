@@ -178,3 +178,69 @@ kubectl -n vault cp "vault/vault-0:/vault/backup/$SNAPSHOT" "./$SNAPSHOT"
 ```
 
 Snapshots contain Vault secrets and must be protected like the unseal keys and root token. To restore a snapshot, use a fresh initialized Vault cluster and follow Vault's Raft snapshot restore procedure with an authorized operator token. The snapshot PVC is separate from the Raft data PVC, so deleting/recreating the data claim does not delete the backup claim.
+
+## connect argocd to the other cluster
+
+1. Create Service Account and clusterrolebing in the target cluster
+
+```
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: argocd-manager
+  namespace: kube-system
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: argocd-manager-role-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+  - kind: ServiceAccount
+    name: argocd-manager
+    namespace: kube-system
+```
+2. Collect the cluster details
+```
+kubectl config view --raw \
+  --minify \
+  --context kind-kind-stage \
+  -o jsonpath='{.clusters[0].cluster.server}'
+```
+```
+kubectl config view --raw \
+  --minify \
+  --context kind-kind-stage \
+  -o jsonpath='{.clusters[0].cluster.certificate-authority-data}'  
+```
+3. Create the cluster secret to the source cluster
+
+```
+apiVersion: v1
+kind: Secret
+
+metadata:
+  name: cluster-kind-stage
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: cluster
+
+type: Opaque
+
+stringData:
+  name: kind-stage
+
+  server: "https://YOUR_REACHABLE_API_ENDPOINT:6443"
+
+  config: |
+    {
+      "bearerToken": "YOUR_SERVICE_ACCOUNT_TOKEN",
+      "tlsClientConfig": {
+        "insecure": false,
+        "caData": "YOUR_BASE64_CA_CERTIFICATE"
+      }
+    }
+```    

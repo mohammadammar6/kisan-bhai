@@ -4,8 +4,6 @@ import os
 LAT = 12.9716
 LON = 77.5946
 
-# API_KEY = os.getenv("WEATHER_API_KEY")
-API_KEY = "7b9c9db7fc9a632b2fec8cb855d1d95c"
 #API_URL = "https://api.openweathermap.org/data/3.0/onecall"
 
 # response = requests.get(API_URL, params={
@@ -24,7 +22,7 @@ API_KEY = "7b9c9db7fc9a632b2fec8cb855d1d95c"
 
 # OpenWeather One Call API 4.0
 URL = "https://api.openweathermap.org/data/4.0/onecall/current"
-
+API_KEY = os.getenv("OPENWEATHER_API_KEY")
 # Request parameters
 params = {
     "lat": LAT,

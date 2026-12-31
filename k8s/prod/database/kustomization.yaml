@@ -5,4 +5,3 @@ resources:
   - vault-secrets.yaml 
   - service.yaml
   - mysql-kisan-bhai.yaml
-  - vault-secrets-cloudflare.yaml   

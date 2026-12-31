@@ -8,3 +8,4 @@ resources:
   - ingress.yaml
   - mesh-security.yaml
   - redis-kisan-bhai.yaml
+  - vault-secrets-cloudflare.yaml

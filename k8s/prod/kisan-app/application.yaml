@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: kisan-app
+  name: prod-kisan-app
   namespace: argocd
 spec:
   project: default

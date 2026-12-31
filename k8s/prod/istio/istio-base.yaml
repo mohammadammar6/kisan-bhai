@@ -10,7 +10,7 @@ spec:
     chart: base
     targetRevision: 1.32.2
   destination:
-    server: https://127.0.0.1:50049
+    server: https://172.18.0.3:6443
     namespace: istio-system
   syncPolicy:
     automated:

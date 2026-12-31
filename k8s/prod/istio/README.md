@@ -34,6 +34,35 @@ helm upgrade --install istiod istio/istiod \
 Native sidecars are enabled because the web pod has init containers that need
 to reach MySQL and Redis before the web container starts.
 
+## Keep the Istio Applications healthy in kind-stage
+
+The Istio chart creates a CPU-based HPA for `istiod`. `metrics-server.yaml`
+adds the Metrics Server Helm chart to `kind-stage`, which provides the
+`metrics.k8s.io` API that HPA needs. The `--kubelet-insecure-tls` override is
+only for this local kind cluster's kubelet certificates; remove it for a
+cluster with kubelet certificates signed by a trusted CA.
+
+The Istio validating webhooks update their `caBundle` after `istiod` starts.
+The Application manifests leave that field under normal Argo CD drift
+detection. This means Argo CD may continue to report the webhook resources as
+OutOfSync after Istio writes its runtime CA bundle. Eliminating that drift
+without ignoring the field requires managing the webhook certificate and CA
+bundle as an explicit, stable configuration shared by the Istio chart and the
+webhook; a GitOps diff rule alone cannot make a dynamically generated value
+match the chart's rendered value.
+
+Apply the Metrics Server Application manifest to the Argo CD cluster after
+the Istio Applications are configured:
+
+```sh
+kubectl apply -f k8s/prod/istio/metrics-server.yaml
+```
+
+Argo CD installs it into `kind-stage`. After Metrics Server becomes ready, wait
+for a metrics collection interval and check `kubectl --context kind-stage top
+pods -n istio-system` and the `istiod` HPA status. The HPA should then report a
+CPU value instead of `<unknown>`.
+
 ## Point Argo CD at production manifests
 
 The production `database` and `kisan-app` Application manifests now point to

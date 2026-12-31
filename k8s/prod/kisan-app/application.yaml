@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kisan-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/mohammadammar6/kisan-bhai.git
+    targetRevision: dev
+    path: k8s/prod/kisan-app
+    plugin:
+      name: argocd-vault-plugin
+  destination:
+    server: https://172.18.0.3:6443
+    namespace: kisan-bhai
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

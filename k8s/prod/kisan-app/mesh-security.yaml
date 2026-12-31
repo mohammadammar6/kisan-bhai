@@ -1,0 +1,36 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: kisan-bhai-web
+  namespace: kisan-bhai
+spec:
+  selector:
+    matchLabels:
+      app: kisan-bhai
+  mtls:
+    # Keep NGINX ingress compatibility while allowing mTLS from mesh clients.
+    mode: PERMISSIVE
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: kisan-bhai-datastores
+  namespace: kisan-bhai
+spec:
+  selector:
+    matchLabels:
+      app: mysql
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: kisan-bhai-redis
+  namespace: kisan-bhai
+spec:
+  selector:
+    matchLabels:
+      app: redis
+  mtls:
+    mode: STRICT
